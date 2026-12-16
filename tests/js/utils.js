@@ -4,10 +4,12 @@ describe('core index', function() {
 
 	beforeEach(function () {
 		localStorage.removeItem('hotdoc.gi-language');
-		document.body.innerHTML = '<div id="topnav"></div><div id="page-wrapper" ' +
-			'data-extension="core" data-hotdoc-project="snippets" ' +
-			'data-hotdoc-ref="index.html" data-hotdoc-in-toplevel="True"></div>';
 		page = document.getElementById('page-wrapper');
+		page.dataset.extension = 'core';
+		page.dataset.hotdocProject = 'snippets';
+		page.dataset.hotdocRef = 'index.html';
+		page.dataset.hotdocInToplevel = 'False';
+		page.removeAttribute('data-hotdoc-meta-gi-languages');
 		hd_context = new utils.HDContext('http://test.com/doc/snippets/index.html');
 	});
 
@@ -25,10 +27,6 @@ describe('core index', function() {
 		expect(hd_context.hd_root).toBe('http://test.com/doc/');
 	});
 
-	afterEach(function() {
-		page.remove();
-		document.getElementById('topnav').remove();
-	});
 });
 
 describe('gi index', function() {
@@ -37,13 +35,13 @@ describe('gi index', function() {
 
 	beforeEach(function () {
 		localStorage.removeItem('hotdoc.gi-language');
-		document.body.innerHTML = '<div id="topnav"></div><div id="page-wrapper" ' +
-			'data-extension="gi-extension" data-hotdoc-project="snippets" ' +
-			'data-hotdoc-ref="gi-index.html" data-hotdoc-in-toplevel="True" ' +
-			'data-hotdoc-meta-gi-languages="[\'c\', \'python\', \'javascript\']" ' +
-			'data-hotdoc-meta-gi-language="c"></div>';
 		page = document.getElementById('page-wrapper');
-		hd_context = new utils.HDContext('http://test.com/doc/snippets/c/gi-index.html');
+		page.dataset.extension = 'gi-extension';
+		page.dataset.hotdocProject = 'snippets';
+		page.dataset.hotdocRef = 'gi-index.html';
+		page.dataset.hotdocInToplevel = 'False';
+		page.setAttribute('data-hotdoc-meta-gi-languages', "['c', 'python', 'javascript']");
+		hd_context = new utils.HDContext('http://test.com/doc/snippets/gi-index.html');
 	});
 
 	it('Testing extension', function() {
@@ -59,10 +57,6 @@ describe('gi index', function() {
 		expect(hd_context.hd_root).toBe('http://test.com/doc/');
 	});
 
-	afterEach(function() {
-		page.remove();
-		document.getElementById('topnav').remove();
-	});
 });
 
 describe('misc utils', function() {
