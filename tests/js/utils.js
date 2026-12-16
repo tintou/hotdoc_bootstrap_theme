@@ -1,9 +1,13 @@
 describe('core index', function() {
 	var hd_context;
+	var page;
 
 	beforeEach(function () {
-		jasmine.getFixtures().fixturesPath = "base/tests/js/snippets";
-		jasmine.getFixtures().load('index.html');
+		localStorage.removeItem('hotdoc.gi-language');
+		document.body.innerHTML = '<div id="topnav"></div><div id="page-wrapper" ' +
+			'data-extension="core" data-hotdoc-project="snippets" ' +
+			'data-hotdoc-ref="index.html" data-hotdoc-in-toplevel="True"></div>';
+		page = document.getElementById('page-wrapper');
 		hd_context = new utils.HDContext('http://test.com/doc/snippets/index.html');
 	});
 
@@ -20,14 +24,25 @@ describe('core index', function() {
 		hd_context = new utils.HDContext('http://test.com/doc/snippets/index.html#foo');
 		expect(hd_context.hd_root).toBe('http://test.com/doc/');
 	});
+
+	afterEach(function() {
+		page.remove();
+		document.getElementById('topnav').remove();
+	});
 });
 
 describe('gi index', function() {
 	var hd_context;
+	var page;
 
 	beforeEach(function () {
-		jasmine.getFixtures().fixturesPath = "base/tests/js/snippets";
-		jasmine.getFixtures().load('gi-index.html');
+		localStorage.removeItem('hotdoc.gi-language');
+		document.body.innerHTML = '<div id="topnav"></div><div id="page-wrapper" ' +
+			'data-extension="gi-extension" data-hotdoc-project="snippets" ' +
+			'data-hotdoc-ref="gi-index.html" data-hotdoc-in-toplevel="True" ' +
+			'data-hotdoc-meta-gi-languages="[\'c\', \'python\', \'javascript\']" ' +
+			'data-hotdoc-meta-gi-language="c"></div>';
+		page = document.getElementById('page-wrapper');
 		hd_context = new utils.HDContext('http://test.com/doc/snippets/c/gi-index.html');
 	});
 
@@ -42,6 +57,11 @@ describe('gi index', function() {
 
 	it('Testing hotdoc root', function() {
 		expect(hd_context.hd_root).toBe('http://test.com/doc/');
+	});
+
+	afterEach(function() {
+		page.remove();
+		document.getElementById('topnav').remove();
 	});
 });
 

@@ -15,9 +15,6 @@ module.exports = function(config) {
 
     // list of files / patterns to load in the browser
     files: [
-      'node_modules/mustache/mustache.js',
-      'node_modules/jquery/dist/jquery.js',
-      'node_modules/jasmine-jquery/lib/jasmine-jquery.js',
       'src/js/utils.js',
       'src/js/table_of_contents.js',
       'tests/js/utils.js',

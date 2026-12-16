@@ -18,7 +18,7 @@ hd_language_switching.list_template = [
 	'</ul>',
 	'</li>'].join('\n');
 
-$(document).ready(function() {
+document.addEventListener('DOMContentLoaded', function() {
 	if (utils.hd_context.gi_languages.length) {
 		var list_data = {'items': []}
 		for (var i = 0; i < utils.hd_context.gi_languages.length; i++) {
@@ -36,49 +36,63 @@ $(document).ready(function() {
 				hd_language_switching.list_template,
 				list_data);
 
-		$("#menu").append (widget);
+		document.getElementById('menu').insertAdjacentHTML('beforeend', widget);
 	}
 
   if (utils.hd_context.gi_language != 'c') {
-    $("#main a").each(function() {
-      var translated_href = $(this).attr("data-gi-href-" + utils.hd_context.gi_language);
+    document.querySelectorAll("#main a").forEach(function(link) {
+      var translated_href = link.getAttribute("data-gi-href-" + utils.hd_context.gi_language);
       if (translated_href != undefined) {
-        $(this).attr("href", translated_href);
+        link.setAttribute("href", translated_href);
       }
-      var translated_title = $(this).attr("data-gi-title-" + utils.hd_context.gi_language);
+      var translated_title = link.getAttribute("data-gi-title-" + utils.hd_context.gi_language);
       if (translated_title != undefined) {
-        $(this).text(translated_title);
+        link.textContent = translated_title;
       }
     });
   }
 
   if (utils.hd_context.extension == 'gst-extension') {
     if (utils.hd_context.gi_language != 'c') {
-      $(".pointer-token").hide();
+      document.querySelectorAll(".pointer-token").forEach(function(element) {
+        element.style.display = "none";
+      });
     }
   }
 
   for (var i = 0; i < utils.hd_context.gi_languages.length; i++) {
     if (utils.hd_context.gi_language == utils.hd_context.gi_languages[i]) {
-      $(".gi-symbol-" + utils.hd_context.gi_languages[i]).show();
+      document.querySelectorAll(".gi-symbol-" + utils.hd_context.gi_languages[i]).forEach(function(element) {
+        element.style.display = "";
+      });
       if (utils.hd_context.extension == 'gst-extension')
-        $("." + utils.hd_context.gi_languages[i] + "-prototype").show();
+        document.querySelectorAll("." + utils.hd_context.gi_languages[i] + "-prototype").forEach(function(element) {
+          element.style.display = "";
+        });
     } else {
-      $(".gi-symbol-" + utils.hd_context.gi_languages[i]).hide();
+      document.querySelectorAll(".gi-symbol-" + utils.hd_context.gi_languages[i]).forEach(function(element) {
+        element.style.display = "none";
+      });
       if (utils.hd_context.extension == 'gst-extension')
-        $("." + utils.hd_context.gi_languages[i] + "-prototype").hide();
+        document.querySelectorAll("." + utils.hd_context.gi_languages[i] + "-prototype").forEach(function(element) {
+          element.style.display = "none";
+        });
     }
   }
 
   for (var i = 0; i < utils.hd_context.gi_languages.length; i++) {
     if (utils.hd_context.gi_language != utils.hd_context.gi_languages[i]) {
-      $(".gi-lang-" + utils.hd_context.gi_languages[i]).hide();
+      document.querySelectorAll(".gi-lang-" + utils.hd_context.gi_languages[i]).forEach(function(element) {
+        element.style.display = "none";
+      });
     }
   }
 
   for (var i = 0; i < utils.hd_context.gi_languages.length; i++) {
     if (utils.hd_context.gi_language == utils.hd_context.gi_languages[i]) {
-      $(".gi-lang-" + utils.hd_context.gi_languages[i]).show();
+      document.querySelectorAll(".gi-lang-" + utils.hd_context.gi_languages[i]).forEach(function(element) {
+        element.style.display = "";
+      });
     }
   }
 });

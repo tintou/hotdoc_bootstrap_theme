@@ -15,11 +15,7 @@ npm_js_files = files(
     npm_files_dir / 'anchor-js/anchor.min.js',
     npm_files_dir / 'bootstrap/dist/js/bootstrap.bundle.min.js',
     npm_files_dir / 'compare-versions/index.js',
-    npm_files_dir / 'jquery/dist/jquery.js',
-    npm_files_dir / 'jquery-touchswipe/jquery.touchSwipe.min.js',
-    npm_files_dir / 'malihu-custom-scrollbar-plugin/jquery.mCustomScrollbar.concat.min.js',
     npm_files_dir / 'mustache/mustache.min.js',
-    npm_files_dir / 'typeahead.js/dist/typeahead.jquery.min.js',
 )
 
 foreach js: js_files

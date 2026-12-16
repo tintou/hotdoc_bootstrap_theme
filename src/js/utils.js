@@ -7,17 +7,6 @@ function dirname(path) {
 		.replace(/\/[^\/]*\/?$/, '');
 }
 
-$.fn.wrapInTag = function(opts) {
-	var tag = opts.tag || 'strong'
-		, words = opts.words || []
-		, regex = RegExp(words.join('|'), 'gi') // case insensitive
-		, replacement = '<'+ tag +'>$&</'+ tag +'>';
-
-	return this.html(function() {
-		return $(this).text().replace(regex, replacement);
-	});
-};
-
 function inject_script(src) {
 	var head = document.getElementsByTagName('head')[0];
 	var script = document.createElement('script');
@@ -104,13 +93,14 @@ utils.setStoredLanguage = (function (language) {
 
 utils.HDContext = (class {
 	constructor(href) {
-    var gi_languages_json = $('#page-wrapper').attr('data-hotdoc-meta-gi-languages');
+    var page = document.getElementById('page-wrapper');
+    var gi_languages_json = page.dataset.hotdocMetaGiLanguages;
 		this.project_url_path;
 		this.parsedUri = utils.parseUri(href);
-		this.extension = $('#page-wrapper').attr('data-extension');
-		this.hd_basename = $('#page-wrapper').attr('data-hotdoc-ref');
-		this.project_name = $('#page-wrapper').attr('data-hotdoc-project');
-    this.in_toplevel = $('#page-wrapper').attr('data-hotdoc-in-toplevel');
+		this.extension = page.dataset.extension;
+		this.hd_basename = page.dataset.hotdocRef;
+		this.project_name = page.dataset.hotdocProject;
+    this.in_toplevel = page.dataset.hotdocInToplevel;
 		if (this.parsedUri.file == '') {
 			this.parsedUri.file = 'index.html';
 			this.parsedUri.path += 'index.html';
@@ -122,7 +112,7 @@ utils.HDContext = (class {
 		else
 			this.project_url_path = this.project_name + '/';
 
-		this.in_toplevel = $('#page-wrapper').attr('data-hotdoc-in-toplevel');
+		this.in_toplevel = page.dataset.hotdocInToplevel;
 
     if (gi_languages_json) {
       this.gi_languages = JSON.parse(gi_languages_json.replace(/'/g, '"'));
@@ -135,31 +125,9 @@ utils.HDContext = (class {
 
 		this.rel_path = this.project_url_path + this.hd_basename;
 		this.hd_root = this.hd_root.replace(new RegExp(this.rel_path + "$"),'');
-        this.navbar_height = $('#topnav').height();
+        this.navbar_height = document.getElementById('topnav').getBoundingClientRect().height;
 	}
 });
-
-var MutationObserver = window.MutationObserver || window.WebKitMutationObserver || window.MozMutationObserver;
-
-$.fn.attrchange = function(callback) {
-    if (MutationObserver) {
-        var options = {
-            subtree: false,
-            attributes: true
-        };
-
-        var observer = new MutationObserver(function(mutations) {
-            mutations.forEach(function(e) {
-                callback.call(e.target, e.attributeName);
-            });
-        });
-
-        return this.each(function() {
-            observer.observe(this, options);
-        });
-
-    }
-}
 
 utils.hd_context = new utils.HDContext(window.location.href);
 console.log('The context is', utils.hd_context);

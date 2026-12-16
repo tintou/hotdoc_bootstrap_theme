@@ -1,7 +1,7 @@
 # Bootstrap-enabled hotdoc theme
 
-This theme uses Bootstrap 5.3 and Bootstrap Icons. jQuery remains bundled for
-the existing search and theme scripts.
+This theme uses Bootstrap 5.3 and Bootstrap Icons, and does not require
+jQuery for its theme or search functionality.
 
 ## Getting dependencies
 

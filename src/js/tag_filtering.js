@@ -1,4 +1,5 @@
 function createTagsDropdown(tags_hashtable) {
+	var menu = document.getElementById('menu');
 	for (var key in tags_hashtable) {
 		var values = tags_hashtable[key];
 		var title = key;
@@ -8,33 +9,56 @@ function createTagsDropdown(tags_hashtable) {
 		}
 
 		if (title == 'deprecated') {
-			var menu = $("#menu");
-			var widget = '';
-			widget += '<li class="nav-item">';
-			widget += '<button type="button" id="show-deprecated" class="btn btn-secondary" data-bs-toggle="button" aria-pressed="false" autocomplete="off">'
-			widget += 'Show deprecated symbols';
-			widget += '</button>';
-			widget += '</li>';
-			menu.append(widget);
+			var deprecatedItem = document.createElement('li');
+			deprecatedItem.className = 'nav-item';
+			var deprecatedButton = document.createElement('button');
+			deprecatedButton.type = 'button';
+			deprecatedButton.id = 'show-deprecated';
+			deprecatedButton.className = 'btn btn-secondary';
+			deprecatedButton.setAttribute('data-bs-toggle', 'button');
+			deprecatedButton.setAttribute('aria-pressed', 'false');
+			deprecatedButton.autocomplete = 'off';
+			deprecatedButton.textContent = 'Show deprecated symbols';
+			deprecatedItem.appendChild(deprecatedButton);
+			menu.appendChild(deprecatedItem);
 		} else {
-			var menu = $('#menu');
-			var widget = '<li class="nav-item dropdown">';
-			widget += '<button type="button" class="nav-link dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">';
-			widget += title.capitalizeFirstLetter() + ' ';
-			widget += '</button>';
-			widget += '<ul class="dropdown-menu" id="' + key + '-menu">';
+			var item = document.createElement('li');
+			item.className = 'nav-item dropdown';
+			var toggle = document.createElement('button');
+			toggle.type = 'button';
+			toggle.className = 'nav-link dropdown-toggle';
+			toggle.setAttribute('data-bs-toggle', 'dropdown');
+			toggle.setAttribute('aria-haspopup', 'true');
+			toggle.setAttribute('aria-expanded', 'false');
+			toggle.textContent = title.capitalizeFirstLetter() + ' ';
+			item.appendChild(toggle);
 
-			widget += '<li><button type="button" class="dropdown-item" data-tag-key="' + key + '">Reset</button></li>';
-			widget += '<li><hr class="dropdown-divider"></li>';
-
-			values.map(function (item) {
-				widget += '<li><button type="button" class="dropdown-item" data-tag-key="'+ key + '">';
-				widget += item;
-				widget += '</button></li>';
+			var dropdown = document.createElement('ul');
+			dropdown.className = 'dropdown-menu';
+			dropdown.id = key + '-menu';
+			function addDropdownItem(label, isDivider) {
+				var listItem = document.createElement('li');
+				if (isDivider) {
+					var divider = document.createElement('hr');
+					divider.className = 'dropdown-divider';
+					listItem.appendChild(divider);
+				} else {
+					var button = document.createElement('button');
+					button.type = 'button';
+					button.className = 'dropdown-item';
+					button.dataset.tagKey = key;
+					button.textContent = label;
+					listItem.appendChild(button);
+				}
+				dropdown.appendChild(listItem);
+			}
+			addDropdownItem('Reset');
+			addDropdownItem('', true);
+			values.forEach(function(value) {
+				addDropdownItem(value);
 			});
-			widget += '</ul>';
-			widget += '</li>';
-			menu.append(widget);
+			item.appendChild(dropdown);
+			menu.appendChild(item);
 		}
 	}
 }
@@ -42,8 +66,8 @@ function createTagsDropdown(tags_hashtable) {
 function createTagsHashtable() {
 	var tags_hashtable = {};
 
-	$('div[data-hotdoc-tags]').map(function() {
-		taglist = $(this).attr('data-hotdoc-tags');
+	document.querySelectorAll('div[data-hotdoc-tags]').forEach(function(element) {
+		var taglist = element.getAttribute('data-hotdoc-tags');
 		var tags = taglist.split(';');
 		if (tags.length == 1) {
 			return;
@@ -60,7 +84,7 @@ function createTagsHashtable() {
 			if (!tags_hashtable[key]) {
 				tags_hashtable[key] = [];
 			}
-			if ($.inArray(value, tags_hashtable[key]) == -1) {
+			if (!tags_hashtable[key].includes(value)) {
 				tags_hashtable[key].push(value);
 			}
 		});
@@ -69,11 +93,11 @@ function createTagsHashtable() {
 	return tags_hashtable;
 }
 
-function parseTags(item) {
-	var taglist = item.attr('data-hotdoc-tags');
+function parseTags(element) {
+	var taglist = element.getAttribute('data-hotdoc-tags');
 	var tags_table = {};
 
-	if (taglist === undefined) {
+	if (taglist === null) {
 		return null;
 	}
 
@@ -90,7 +114,6 @@ function parseTags(item) {
 		tags_table[key] = value;
 	});
 
-	var dump = JSON.stringify(tags_table, null, 4);
 	return tags_table;
 }
 
@@ -142,14 +165,12 @@ function doCompareDeprecated(all_values, filter_value, item_value) {
 }
 
 function main_larger_than_viewport () {
-  var wh = (window.innerHeight && window.innerHeight < $(window).height()) ? window.innerHeight : $(window).height();
-  return $('#main').height() > wh;
+  return document.getElementById('main').scrollHeight > window.innerHeight;
 }
 
 function setupFilters() {
-	var mainEl = $('#main');
+	var mainEl = document.getElementById('main');
 
-	var transitionDuration = 800;
 	var currentFilters = {};
 	var customCompareFunctions = {'since': doCompareVersions,
 		'stability': doCompareStability,
@@ -160,33 +181,35 @@ function setupFilters() {
 	for (var key in tags_hashtable) {
 		currentFilters[key] = undefined;
 		if (key == 'deprecated') {
-			currentFilters[key] = $(this).hasClass('active');
-			$('#show-deprecated').click(function() {
-				currentFilters["deprecated"] = !$(this).hasClass('active');
+			var deprecatedButton = document.getElementById('show-deprecated');
+			deprecatedButton.addEventListener('click', function() {
+				currentFilters["deprecated"] = !deprecatedButton.classList.contains('active');
         commit();
-			})
+			});
 		} else {
-			$('#' + key + '-menu .dropdown-item').click(function() {
-				var key = $(this).attr('data-tag-key');
-				if ($(this).text() == "Reset")
-					currentFilters[key] = undefined;
-				else
-					currentFilters[key] = $(this).text();
+			document.querySelectorAll('#' + CSS.escape(key) + '-menu .dropdown-item').forEach(function(button) {
+				button.addEventListener('click', function() {
+					var filterKey = button.dataset.tagKey;
+					if (button.textContent == "Reset")
+						currentFilters[filterKey] = undefined;
+					else
+						currentFilters[filterKey] = button.textContent;
 
         commit();
+				});
 			});
 		}
 	}
 
 	function shouldBeVisible(item) {
-    if ($(item).hasClass("hide-if-js"))
+		if (item.classList.contains("hide-if-js"))
       return false;
 
 		var item_tags = parseTags(item);
 
-    if ($(item).hasClass("base_symbol_container"))
-      if ($(item).find(".gi-symbol").length != 0 &&
-          $(item).find(".gi-symbol-" + utils.hd_context.gi_language).length == 0)
+		if (item.classList.contains("base_symbol_container"))
+		  if (item.querySelector(".gi-symbol") &&
+		      !item.querySelector(".gi-symbol-" + CSS.escape(utils.hd_context.gi_language)))
         return false;
 
 		if (!item_tags) {
@@ -201,7 +224,7 @@ function setupFilters() {
 				compareFunction = compareDefault;
 			}
 
-			value = currentFilters[key];
+			var value = currentFilters[key];
 			if (value === undefined) {
 				continue;
 			}
@@ -216,36 +239,31 @@ function setupFilters() {
 	}
 
 	function checkItemVisibility(item) {
-		if ($(item).hasClass('symbol_section')) {
-			res = false;
-			var next = $(item).nextUntil(".symbol_section");
+		if (item.classList.contains('symbol_section')) {
+			var next = [];
+			for (var sibling = item.nextElementSibling;
+				 sibling && !sibling.classList.contains('symbol_section');
+				 sibling = sibling.nextElementSibling) {
+				next.push(sibling);
+			}
 
-      if (next.length == 0) {
-        res = true;
-      }
-
-			next.map(function () {
-				if (shouldBeVisible($(this))) {
-					res = true;
-				}
-			});
-			return res;
+			return next.length === 0 || next.some(shouldBeVisible);
 		}
 
-		return shouldBeVisible ($(item));
+		return shouldBeVisible(item);
 	}
 
   function commit() {
-    mainEl.children().map(function () {
-      if (checkItemVisibility(this)) {
-        $(this).show();
-      } else {
-        $(this).hide();
-      }
+    Array.from(mainEl.children).forEach(function(item) {
+      item.style.display = checkItemVisibility(item) ? "" : "none";
     });
 
-		$("h1,h2,h3,h4,h5,h6").removeAttr("data-toc-skip");
-		$("h1:hidden,h2:hidden,h3:hidden,h4:hidden,h5:hidden,h6:hidden").attr("data-toc-skip", "true");
+		document.querySelectorAll("h1,h2,h3,h4,h5,h6").forEach(function(heading) {
+			heading.removeAttribute("data-toc-skip");
+			if (heading.getClientRects().length === 0) {
+				heading.setAttribute("data-toc-skip", "true");
+			}
+		});
     var toc = document.querySelector("#toc");
     if (main_larger_than_viewport()) {
 		  HotdocToc.initialize({
@@ -268,15 +286,17 @@ function setupFilters() {
   }
 
   if (utils.hd_context.extension == 'gi-extension')
-    $(".gi-symbol-" + utils.hd_context.gi_language + " *[data-hotdoc-id]").each (function() {
-      $(this).attr('id', $(this).attr('data-hotdoc-id'));
+    document.querySelectorAll(".gi-symbol-" + CSS.escape(utils.hd_context.gi_language) + " *[data-hotdoc-id]").forEach(function(element) {
+      element.id = element.getAttribute('data-hotdoc-id');
     });
   else
-    $("*[data-hotdoc-id]").each (function() {
-      $(this).attr('id', $(this).attr('data-hotdoc-id'));
+    document.querySelectorAll("*[data-hotdoc-id]").forEach(function(element) {
+      element.id = element.getAttribute('data-hotdoc-id');
     });
 
-  $(".base_symbol_container").removeAttr("id");
+  document.querySelectorAll(".base_symbol_container").forEach(function(element) {
+    element.removeAttribute("id");
+  });
 
   commit();
 
@@ -291,8 +311,8 @@ function setupFilters() {
 
 	anchors.add("#main h1:not(data-toc-skip)[id],h2:not(data-toc-skip)[id],h3:not(data-toc-skip)[id],h4:not(data-toc-skip)[id],h5:not(data-toc-skip)[id]");
 
-	$(".anchorjs-link").each (function () {
-		var old_href = $(this).attr("href");
-		$(this).attr("href", utils.hd_context.rel_path + old_href);
+	document.querySelectorAll(".anchorjs-link").forEach(function(link) {
+		var old_href = link.getAttribute("href");
+		link.setAttribute("href", utils.hd_context.rel_path + old_href);
 	});
 }

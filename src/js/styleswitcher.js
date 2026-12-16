@@ -54,19 +54,20 @@ function setPreferredStyleSheet() {
   setActiveStyleSheet(title);
 }
 
-window.onload = function(e) {
-  setPreferredStyleSheet();
-}
-
 // window.onunload = function(e) {
 //   var title = getActiveStyleSheet();
 //   localStorage.setItem("hodoc.style", title);
 // }
 
 setPreferredStyleSheet();
+window.addEventListener('load', setPreferredStyleSheet);
 
-$(document).ready(function() {
-  $('#lightmode-icon').click(function() {
+document.addEventListener('DOMContentLoaded', function() {
+  var switcher = document.getElementById('lightmode-icon');
+  if (!switcher) {
+    return;
+  }
+  switcher.addEventListener('click', function() {
     if (getActiveStyleSheet() == 'dark') {
       setActiveStyleSheet('light');
     } else {

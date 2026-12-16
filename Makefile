@@ -29,12 +29,8 @@ endef
 ## Javascript files
 
 SRC_JS = \
-	node_modules/jquery/dist/jquery.js \
 	node_modules/bootstrap/dist/js/bootstrap.bundle.min.js \
-	node_modules/typeahead.js/dist/typeahead.jquery.min.js \
-	node_modules/malihu-custom-scrollbar-plugin/jquery.mCustomScrollbar.concat.min.js \
 	node_modules/mustache/mustache.min.js \
-	node_modules/jquery-touchswipe/jquery.touchSwipe.min.js \
 	node_modules/anchor-js/anchor.min.js \
 	src/js/language_switching.js \
 	src/js/lines_around_headings.js \
@@ -57,14 +53,6 @@ SRC_JS_SEARCH = \
 $(foreach js_file,$(SRC_JS_SEARCH),$(eval $(call COPY_template,dist/js/search/$(notdir $(js_file)),$(js_file))))
 
 $(eval $(call COPY_template,dist/js/compare-versions.js,node_modules/compare-versions/index.js))
-
-## CSS files
-
-SRC_CSS = \
-	node_modules/malihu-custom-scrollbar-plugin/jquery.mCustomScrollbar.css \
-	$(NULL)
-
-$(foreach css_file,$(SRC_CSS),$(eval $(call COPY_template,dist/css/$(notdir $(css_file)),$(css_file))))
 
 SRC_THEME_META = \
 	src/theme.json \

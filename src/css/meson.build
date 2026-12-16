@@ -6,10 +6,6 @@ sass_files = files(
     'bootstrap-icons.scss',
 )
 
-css_files = files(
-  npm_files_dir / 'malihu-custom-scrollbar-plugin/jquery.mCustomScrollbar.css',
-)
-
 foreach css: sass_files
     # sass cannot emit a dependency list, so wrap it (see sass-compile.py) to
     # produce one from the source map in the same custom_target, mirroring how
@@ -32,14 +28,4 @@ foreach css: sass_files
         install_dir: install_dir / 'css',
       )
     ]
-endforeach
-
-foreach css: css_files
-    configure_file(
-        input: css,
-        output: '@PLAINNAME@',
-        copy: true,
-        install: get_option('install'),
-        install_dir: install_dir / 'css',
-    )
 endforeach

@@ -133,33 +133,46 @@ function do_search(trie, query) {
 }
 
 function display_fragment_for_url(data) {
-	var selector = 'div[search-id="' + CSS.escape(data.url) + '-fragment' + '"]';
-	var token = $("#sidenav-lookup-field").val();
+	var fragment_div = Array.from(document.querySelectorAll('div[search-id]'))
+		.find(function(element) {
+			return element.getAttribute('search-id') === data.url + '-fragment';
+		});
 
-	var fragment_div = $(selector);
-
-	if (fragment_div.length == 0) {
+	if (!fragment_div) {
 		return;
 	}
 
-	var html = $.parseHTML(data.fragment);
+	var parsed = new DOMParser().parseFromString(data.fragment, 'text/html');
+	var compact = (parsed.body.textContent.match(/\S+/g) || []).join(' ');
+	var fragment = ellipsize_fragment(compact, search.expected_tokens, 40);
+	var paragraph = document.createElement('p');
+	var terms = search.expected_tokens.filter(function(term) {
+		return term.length > 0;
+	});
 
-	var compact = $(html).text().match(/\S+/g).join(' ');
+	if (terms.length) {
+		var expression = new RegExp('(' + terms.map(escapeRegExp).join('|') + ')', 'gi');
+		var lastIndex = 0;
+		fragment.replace(expression, function(match, _term, offset) {
+			paragraph.appendChild(document.createTextNode(fragment.slice(lastIndex, offset)));
+			var strong = document.createElement('strong');
+			strong.textContent = match;
+			paragraph.appendChild(strong);
+			lastIndex = offset + match.length;
+		});
+		paragraph.appendChild(document.createTextNode(fragment.slice(lastIndex)));
+	} else {
+		paragraph.textContent = fragment;
+	}
 
-	compact = $.parseHTML('<p>' +
-			ellipsize_fragment(compact, search.expected_tokens, 40) +
-			'</p>');
-
-	fragment_div.html($(compact).wrapInTag({tag: 'strong', words: search.expected_tokens}));
+	fragment_div.replaceChildren(paragraph);
 }
 
 function fragment_downloaded_cb(data) {
 	display_fragment_for_url(data);
 }
 
-function display_fragments_for_urls(fragments, token) {
-	var token = token;
-
+function display_fragments_for_urls(fragments) {
 	for (var i = 0; i < fragments.length; i++) {
 		var src = "assets/js/search/hotdoc_fragments/" +
 			escape(fragments[i].replace('#', '-')) + ".fragment";
@@ -169,7 +182,7 @@ function display_fragments_for_urls(fragments, token) {
 
 function store_lang() {
   for (var i = 0; i < utils.hd_context.gi_languages.length; i++) {
-    if ($(this).hasClass('search_result_' + utils.hd_context.gi_languages[i])) {
+    if (this.classList.contains('search_result_' + utils.hd_context.gi_languages[i])) {
       localStorage.setItem(
         "hotdoc.gi-language", utils.hd_context.gi_languages[i]);
     }
@@ -253,9 +266,9 @@ function get_url_node_text (url, root_url) {
 }
 
 function display_urls_for_token(data) {
-	var token_results_div = $("#actual_search_results");
+	var token_results_div = document.getElementById("actual_search_results");
 
-	if (token_results_div.length == 0) {
+	if (!token_results_div) {
 		return;
 	}
 
@@ -283,12 +296,7 @@ function display_urls_for_token(data) {
 			search.matched_urls[final_url] = [urls[i].context];
 
 		if (search.matched_urls[final_url].length == search.expected_tokens.length) {
-      var contexts = search.matched_urls[final_url];
       var context = search.matched_urls[final_url][0];
-
-      for (var j = 1; j < contexts.length; j++) {
-        $(context['gi-language']).filter(contexts[j]['gi-language']);
-      }
 
       var gi_languages = context['gi-language'];
 
@@ -333,10 +341,15 @@ function display_urls_for_token(data) {
 		}
 	}
 
-	token_results_div.html(meat);
-  token_results_div.on("click", "a[href]", store_lang);
+	token_results_div.innerHTML = meat;
+  token_results_div.addEventListener("click", function(event) {
+    var link = event.target.closest("a[href]");
+    if (link && token_results_div.contains(link)) {
+      store_lang.call(link);
+    }
+  });
 
-	display_fragments_for_urls(final_urls, data.token);
+	display_fragments_for_urls(final_urls);
 }
 
 function urls_downloaded_cb(data) {
@@ -354,17 +367,14 @@ function display_urls_for_tokens() {
 }
 
 function prepare_results_view () {
-	var results_div = $("#search_results");
-
-	results_div.on("click", "a[href]", clearSearch);
-	$('#main').hide();
-	results_div.show();
+	var results_div = document.getElementById("search_results");
+	document.getElementById('main').style.display = 'none';
+	results_div.style.display = 'block';
 
 	var skeleton = "<h3>Search results</h3>";
-	var token = null;
 
 	skeleton += '<div id="actual_search_results"></div>';
-	results_div.html(skeleton);
+	results_div.innerHTML = skeleton;
 }
 
 function debounce (func, threshold, execAsap) {
@@ -396,10 +406,11 @@ function getSortedKeys(obj) {
 
 function search_source (query, sync_results) {
 	var results = [];
-	var words = query.split(/\s+/);
+	var words = query.trim().split(/\s+/);
 	var word;
 
-	if (words.length == 0) {
+	if (!query.trim()) {
+		sync_results(results);
 		return;
 	}
 
@@ -419,7 +430,7 @@ function search_source (query, sync_results) {
 		var corrections = this.source.search_trie.search(word, 2);
 		var sorted_keys = getSortedKeys(corrections);
 
-		for (idx in sorted_keys) {
+		for (var idx in sorted_keys) {
 			var proposal = words.concat(sorted_keys[idx]).join(" ");
 			results.push(proposal);
 		}
@@ -429,28 +440,53 @@ function search_source (query, sync_results) {
 };
 
 function clearSearch() {
-	var search_results = $('#search_results');
-	search_results.html('');
-	search_results.hide();
-	$('#main').show();
+	var search_results = document.getElementById('search_results');
+	search_results.replaceChildren();
+	search_results.style.display = 'none';
+	document.getElementById('main').style.display = '';
+}
+
+function populateSuggestions(search_input, trie) {
+	var datalist = document.getElementById('search-suggestions');
+	if (!datalist) {
+		datalist = document.createElement('datalist');
+		datalist.id = 'search-suggestions';
+		document.body.appendChild(datalist);
+		search_input.setAttribute('list', datalist.id);
+	}
+
+	datalist.replaceChildren();
+	var query = search_input.value;
+	if (query.length < 4) {
+		return;
+	}
+
+	search_source.call({source: {search_trie: trie}}, query, function(suggestions) {
+		suggestions.forEach(function(suggestion) {
+			var option = document.createElement('option');
+			option.value = suggestion;
+			datalist.appendChild(option);
+		});
+	});
 }
 
 function monitor_search_input(search_input, refresher, trie)
 {
   var pre_search_scroll_top = 0;
 
-	search_input.on('input keyup typeahead:select', function () {
-		var query = $(this).val();
+	search_input.addEventListener('input', function () {
+		var query = search_input.value;
+		populateSuggestions(search_input, trie);
 		if (query.length == 0) {
 			clearSearch();
       if (pre_search_scroll_top != 0)
-        $(window).scrollTop(pre_search_scroll_top);
+        window.scrollTo(0, pre_search_scroll_top);
       pre_search_scroll_top = 0;
 		} else {
       if (pre_search_scroll_top == 0)
-        pre_search_scroll_top = $(window).scrollTop();
+        pre_search_scroll_top = window.scrollY;
 			do_search(trie, query);
-      $(window).scrollTop(0);
+      window.scrollTo(0, 0);
 			prepare_results_view();
 			refresher();
 		}
@@ -466,23 +502,12 @@ function setupSearchXHR() {
 
 	req.onload = function (event) {
 		var trie = new Trie(req.responseText);
-		var search_input = $('#sidenav-lookup-field');
+		var search_input = document.getElementById('sidenav-lookup-field');
 
-		search_input.val("");
+		search_input.value = "";
 
-		search_input.removeAttr('disabled');
-		search_input.attr('placeholder', 'Search');
-
-		search_source.search_trie = trie;
-
-		search_input.typeahead({
-			minLength: 4
-		},
-		{
-			name: 'search-trie',
-			source: search_source,
-			local: trie,
-		});
+		search_input.removeAttribute('disabled');
+		search_input.setAttribute('placeholder', 'Search');
 
 	  var refresher = debounce(display_urls_for_tokens, 500);
     monitor_search_input(search_input, refresher, trie);
@@ -499,23 +524,12 @@ function setupSearchInject() {
 
 	script.onload = function () {
 		var trie = new Trie(trie_data, true);
-		var search_input = $('#sidenav-lookup-field');
+		var search_input = document.getElementById('sidenav-lookup-field');
 
-		search_input.val("");
+		search_input.value = "";
 
-		search_input.removeAttr('disabled');
-		search_input.attr('placeholder', 'Search');
-
-		search_source.search_trie = trie;
-
-		search_input.typeahead({
-			minLength: 4
-		},
-		{
-			name: 'search-trie',
-			source: search_source,
-			local: trie,
-		});
+		search_input.removeAttribute('disabled');
+		search_input.setAttribute('placeholder', 'Search');
 
 		var refresher = display_urls_for_tokens;
 
@@ -525,7 +539,18 @@ function setupSearchInject() {
 	head.appendChild(script);
 }
 
-$(document).ready(function() {
+document.addEventListener('DOMContentLoaded', function() {
+	document.getElementById('navbar-search-form').addEventListener('submit', function(event) {
+		event.preventDefault();
+	});
+
+	document.addEventListener('click', function(event) {
+		var link = event.target.closest('#search_results a[href]');
+		if (link) {
+			clearSearch();
+		}
+	});
+
 	if (location.protocol === 'file:') {
 		/* Works even with chrome */
 		setupSearchInject();

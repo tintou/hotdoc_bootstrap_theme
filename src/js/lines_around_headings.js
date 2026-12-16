@@ -1,15 +1,19 @@
 function add_section_headings_class() {
-	var headings = $("h1");
+	var headings = document.querySelectorAll("h1");
 
 	if (headings.length < 2)
-		headings = $("h2:not(.symbol_section)");
+		headings = document.querySelectorAll("h2:not(.symbol_section)");
 
 	if (headings.length > 1)
-		headings.addClass("section_headings");
+		headings.forEach(function(heading) {
+			heading.classList.add("section_headings");
+		});
 	else
-		headings.attr("data-toc-skip", "true");
+		headings.forEach(function(heading) {
+			heading.setAttribute("data-toc-skip", "true");
+		});
 }
 
-$(document).ready(function() {
+document.addEventListener('DOMContentLoaded', function() {
 	add_section_headings_class();
 });

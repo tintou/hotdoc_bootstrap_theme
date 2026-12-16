@@ -1,50 +1,58 @@
-$(document).ready(function() {
+document.addEventListener('DOMContentLoaded', function() {
 	setupFilters();
 
-    /* TODO: get rid of this somehow */
-	$("#toc-wrapper").mCustomScrollbar({"scrollInertia": 0,
-					    "theme": "dark",
-					    "mouseWheel":{ "preventDefault": true },
-					    "documentTouchScroll": false});
+	var body = document.body;
+	var content = document.getElementById('body');
 
-	$("#main").swipe({
-		swipe:function(event, direction, distance, duration, fingers)
-		{
-			console.log(direction, distance, duration, fingers);
-			if (direction == "right") {
-				if ($("body").hasClass("toc-expanded"))
-					$("body").removeClass("toc-expanded");
-				else
-					$("body").addClass("sitenav-expanded");
-				return false;
+	content.addEventListener('click', function() {
+		body.classList.remove('toc-expanded', 'sitenav-expanded');
+	});
+
+	document.getElementById('sidenav-toggle').addEventListener('click', function(event) {
+		event.stopPropagation();
+		body.classList.remove('toc-expanded');
+		body.classList.toggle('sitenav-expanded');
+	});
+
+	document.getElementById('toc-toggle').addEventListener('click', function(event) {
+		event.stopPropagation();
+		body.classList.remove('sitenav-expanded');
+		body.classList.toggle('toc-expanded');
+	});
+
+	var main = document.getElementById('main');
+	var swipeStart = null;
+	main.addEventListener('touchstart', function(event) {
+		if (event.touches.length !== 1 || event.target.closest('button, input, select, textarea, a, .noSwipe, pre')) {
+			swipeStart = null;
+			return;
+		}
+		swipeStart = {x: event.touches[0].clientX, y: event.touches[0].clientY};
+	}, {passive: true});
+
+	main.addEventListener('touchend', function(event) {
+		if (!swipeStart || event.changedTouches.length !== 1) {
+			return;
+		}
+		var deltaX = event.changedTouches[0].clientX - swipeStart.x;
+		var deltaY = event.changedTouches[0].clientY - swipeStart.y;
+		swipeStart = null;
+		if (Math.abs(deltaX) < 75 || Math.abs(deltaX) < Math.abs(deltaY)) {
+			return;
+		}
+
+		if (deltaX > 0) {
+			if (body.classList.contains('toc-expanded')) {
+				body.classList.remove('toc-expanded');
+			} else {
+				body.classList.add('sitenav-expanded');
 			}
-			if (direction == "left") {
-				if ($("body").hasClass("sitenav-expanded"))
-					$("body").removeClass("sitenav-expanded");
-				else
-					$("body").addClass("toc-expanded");
-				return false;
-			}
-		},
-		allowPageScroll: "vertical",
-		fallbackToMouseEvents: false,
-		excludedElements: "button, input, select, textarea, a, .noSwipe, pre",
-	});
-
-	$("#body").click(function(e) {
-		$("body").removeClass("toc-expanded");
-		$("body").removeClass("sitenav-expanded");
-	});
-
-	$("#sidenav-toggle").click(function(e) {
-		$("body").removeClass("toc-expanded");
-		$("body").toggleClass("sitenav-expanded");
-	});
-
-	$("#toc-toggle").click(function(e) {
-		$("body").removeClass("sitenav-expanded");
-		$("body").toggleClass("toc-expanded");
-	});
+		} else if (body.classList.contains('sitenav-expanded')) {
+			body.classList.remove('sitenav-expanded');
+		} else {
+			body.classList.add('toc-expanded');
+		}
+	}, {passive: true});
 
     /* Communicate context to our navigation iframe.
      *
@@ -52,19 +60,20 @@ $(document).ready(function() {
      * it too upon reception of a sitenav-status ready message.
      */
     const frame = document.getElementById('sitenav-frame');
-    let msg = {"hotdoc/sitenav-action": "unfold"}
-    Object.assign(msg, utils.hd_context);
-    frame.contentWindow.postMessage(msg, '*');
+    if (!frame) {
+		return;
+	}
 
-    $(window).on("message", function(e) {
-        console.log("main window got message", e.originalEvent.data);
+	function unfoldNavigation() {
+		let msg = {"hotdoc/sitenav-action": "unfold"};
+		Object.assign(msg, utils.hd_context);
+		frame.contentWindow.postMessage(msg, '*');
+	}
 
-        let msg = e.originalEvent.data;
-
-        if (msg["hotdoc/sitenav-status"] == "ready") {
-            let msg = {"hotdoc/sitenav-action": "unfold"}
-            Object.assign(msg, utils.hd_context);
-            frame.contentWindow.postMessage(msg, '*');
-        }
-    });
+	unfoldNavigation();
+	window.addEventListener('message', function(event) {
+		if (event.data["hotdoc/sitenav-status"] == "ready") {
+			unfoldNavigation();
+		}
+	});
 });
