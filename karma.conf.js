@@ -19,7 +19,9 @@ module.exports = function(config) {
       'node_modules/jquery/dist/jquery.js',
       'node_modules/jasmine-jquery/lib/jasmine-jquery.js',
       'src/js/utils.js',
+      'src/js/table_of_contents.js',
       'tests/js/utils.js',
+      'tests/js/table_of_contents.js',
       {pattern: 'tests/js/snippets/*.html', watched: true, served: true, included: false},
     ],
 

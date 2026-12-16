@@ -8,7 +8,6 @@ sass_files = files(
 
 css_files = files(
   npm_files_dir / 'malihu-custom-scrollbar-plugin/jquery.mCustomScrollbar.css',
-  npm_files_dir / 'bootstrap-toc/dist/bootstrap-toc.min.css',
 )
 
 foreach css: sass_files

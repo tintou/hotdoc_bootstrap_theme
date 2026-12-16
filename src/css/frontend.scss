@@ -482,21 +482,49 @@ a[data-hotdoc-role='edit-button'] {
   padding-top: $hotdoc-padding-large-vertical;
 }
 
-nav[data-toggle='toc'] * {
+#toc * {
   border-left-color: $success !important;
   color: $body-color !important;
 }
 
-nav[data-toggle='toc'] .nav-link {
+#toc > .nav {
+  padding-left: 7px;
+}
+
+#toc .nav {
+  display: block;
+  position: relative;
+  padding-left: 7px;
+  font-size: 90%;
+  list-style: none;
+}
+
+#toc .nav .nav {
+  display: none;
+}
+
+#toc .nav-link {
+  display: block;
   font-weight: normal;
   padding: 5px 10px;
   border-left: 1px solid transparent;
 }
 
-nav[data-toggle='toc'] .nav-link.active {
+#toc .nav-link:focus,
+#toc .nav-link:hover {
+  color: $success !important;
+  text-decoration: none;
+  background-color: transparent;
+}
+
+#toc .nav-link.active {
   border-left-width: 2px;
   color: $success !important;
   font-weight: bold;
+}
+
+#toc .nav-link.active + .nav {
+  display: block;
 }
 
 .symbol-detail {

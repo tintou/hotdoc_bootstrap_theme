@@ -6,6 +6,7 @@ js_files = files(
     'navigation.js',
     'search.js',
     'styleswitcher.js',
+    'table_of_contents.js',
     'tag_filtering.js',
     'utils.js',
 )
@@ -13,7 +14,6 @@ js_files = files(
 npm_js_files = files(
     npm_files_dir / 'anchor-js/anchor.min.js',
     npm_files_dir / 'bootstrap/dist/js/bootstrap.bundle.min.js',
-    npm_files_dir / 'bootstrap-toc/dist/bootstrap-toc.min.js',
     npm_files_dir / 'compare-versions/index.js',
     npm_files_dir / 'jquery/dist/jquery.js',
     npm_files_dir / 'jquery-touchswipe/jquery.touchSwipe.min.js',

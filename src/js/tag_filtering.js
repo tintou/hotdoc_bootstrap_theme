@@ -244,14 +244,26 @@ function setupFilters() {
       }
     });
 
-	  var navSelector = '#toc';
-	  var $myNav = $(navSelector);
 		$("h1,h2,h3,h4,h5,h6").removeAttr("data-toc-skip");
 		$("h1:hidden,h2:hidden,h3:hidden,h4:hidden,h5:hidden,h6:hidden").attr("data-toc-skip", "true");
-		$myNav.empty();
+    var toc = document.querySelector("#toc");
     if (main_larger_than_viewport()) {
-		  Toc.init({$nav: $myNav, depth: 3, $scope: $("#main")});
-		  $myNav.find(".nav a").addClass("nav-link");
+		  HotdocToc.initialize({
+        nav: toc,
+        scope: document.querySelector("#main"),
+        depth: 3,
+      });
+    } else {
+      toc.replaceChildren();
+    }
+
+    document.querySelectorAll("#toc a").forEach(function(anchor) {
+      anchor.href = utils.hd_context.rel_path + anchor.getAttribute("href");
+    });
+
+    var scrollSpy = bootstrap.ScrollSpy.getInstance(document.body);
+    if (scrollSpy) {
+      scrollSpy.refresh();
     }
   }
 
@@ -267,13 +279,6 @@ function setupFilters() {
   $(".base_symbol_container").removeAttr("id");
 
   commit();
-
-	/* Fix BASE anchors */
-	$("#toc a").each (function () {
-		var old_href = $(this).attr("href");
-		$(this).attr("href", utils.hd_context.rel_path + old_href);
-		$(this).attr("data-bs-target", old_href);
-	});
 
   bootstrap.ScrollSpy.getOrCreateInstance(document.body, {
     target: "#toc",

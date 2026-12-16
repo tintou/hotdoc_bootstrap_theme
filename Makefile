@@ -34,7 +34,6 @@ SRC_JS = \
 	node_modules/typeahead.js/dist/typeahead.jquery.min.js \
 	node_modules/malihu-custom-scrollbar-plugin/jquery.mCustomScrollbar.concat.min.js \
 	node_modules/mustache/mustache.min.js \
-	node_modules/bootstrap-toc/dist/bootstrap-toc.min.js \
 	node_modules/jquery-touchswipe/jquery.touchSwipe.min.js \
 	node_modules/anchor-js/anchor.min.js \
 	src/js/language_switching.js \
@@ -43,6 +42,7 @@ SRC_JS = \
 	src/js/navigation.js \
 	src/js/full-width.js \
 	src/js/search.js \
+	src/js/table_of_contents.js \
 	src/js/tag_filtering.js \
 	src/js/utils.js \
 	src/js/styleswitcher.js \
@@ -62,7 +62,6 @@ $(eval $(call COPY_template,dist/js/compare-versions.js,node_modules/compare-ver
 
 SRC_CSS = \
 	node_modules/malihu-custom-scrollbar-plugin/jquery.mCustomScrollbar.css \
-	node_modules/bootstrap-toc/dist/bootstrap-toc.min.css \
 	$(NULL)
 
 $(foreach css_file,$(SRC_CSS),$(eval $(call COPY_template,dist/css/$(notdir $(css_file)),$(css_file))))
