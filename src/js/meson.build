@@ -4,7 +4,6 @@ js_files = files(
     'lines_around_headings.js',
     'navbar_offset_scroller.js',
     'navigation.js',
-    'scrollspy.js',
     'search.js',
     'styleswitcher.js',
     'tag_filtering.js',
@@ -13,7 +12,7 @@ js_files = files(
 
 npm_js_files = files(
     npm_files_dir / 'anchor-js/anchor.min.js',
-    npm_files_dir / 'bootstrap-sass/assets/javascripts/bootstrap.js',
+    npm_files_dir / 'bootstrap/dist/js/bootstrap.bundle.min.js',
     npm_files_dir / 'bootstrap-toc/dist/bootstrap-toc.min.js',
     npm_files_dir / 'compare-versions/index.js',
     npm_files_dir / 'jquery/dist/jquery.js',

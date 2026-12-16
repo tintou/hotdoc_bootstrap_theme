@@ -1,13 +1,15 @@
-// Glyphicons font location, relative to the compiled css
-$icon-font-path: "../fonts/" !default;
-
 // Navbar
 $navbar-height: 34px !default;
 
 // Fonts
-$font-size-base: 16px !default;
+$font-size-base: 1rem !default;
 $blockquote-font-size: $font-size-base !default;
 $blockquote-font-style: italic !default;
+
+// Compact spacing retained from the Bootstrap 3 theme
+$hotdoc-padding-large-vertical: 10px !default;
+$hotdoc-padding-small-vertical: 5px !default;
+$hotdoc-padding-xs-vertical: 1px !default;
 
 // License
 

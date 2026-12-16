@@ -5,7 +5,11 @@
         "license": "MIT"
     },
     "bootstrap": {
-        "url": "http://getbootstrap.com",
+        "url": "https://getbootstrap.com/",
+        "license": "MIT"
+    },
+    "bootstrap-icons": {
+        "url": "https://icons.getbootstrap.com/",
         "license": "MIT"
     },
     "jquery": {

@@ -3,6 +3,7 @@ sass_files = files(
     'dark-sitenav.scss',
     'light-frontend.scss',
     'light-sitenav.scss',
+    'bootstrap-icons.scss',
 )
 
 css_files = files(

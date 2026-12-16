@@ -30,7 +30,7 @@ endef
 
 SRC_JS = \
 	node_modules/jquery/dist/jquery.js \
-	node_modules/bootstrap-sass/assets/javascripts/bootstrap.js \
+	node_modules/bootstrap/dist/js/bootstrap.bundle.min.js \
 	node_modules/typeahead.js/dist/typeahead.jquery.min.js \
 	node_modules/malihu-custom-scrollbar-plugin/jquery.mCustomScrollbar.concat.min.js \
 	node_modules/mustache/mustache.min.js \
@@ -45,7 +45,6 @@ SRC_JS = \
 	src/js/search.js \
 	src/js/tag_filtering.js \
 	src/js/utils.js \
-	src/js/scrollspy.js \
 	src/js/styleswitcher.js \
 	$(NULL)
 
@@ -90,6 +89,7 @@ SRC_SASS = \
 	src/css/light-frontend.scss \
 	src/css/dark-sitenav.scss \
 	src/css/light-sitenav.scss \
+	src/css/bootstrap-icons.scss \
 	$(NULL)
 
 
@@ -114,7 +114,7 @@ SRC_DIRS = \
 
 $(foreach src_dir,$(SRC_DIRS),$(eval $(call COPY_DIR_template,dist/$(notdir $(src_dir)),$(src_dir))))
 
-$(eval $(call COPY_DIR_template,dist/fonts,node_modules/bootstrap-sass/assets/fonts/bootstrap))
+$(eval $(call COPY_DIR_template,dist/fonts,node_modules/bootstrap-icons/font/fonts))
 
 theme.stamp: $(SRC_THEME)
 	touch theme.stamp

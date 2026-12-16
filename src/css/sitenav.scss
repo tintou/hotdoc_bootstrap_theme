@@ -1,49 +1,60 @@
 @import "hotdoc-variables";
-@import "../../node_modules/bootstrap-sass/assets/stylesheets/bootstrap";
+@import "../../node_modules/bootstrap/scss/bootstrap";
 @import "bootstrapxl";
 
 body {
-	background-color: $navbar-default-bg;
+	background-color: $body-bg;
     height: 100vh;
 }
 
 .sidenav-panel-body {
-  @extend .panel-body;
-  padding: 0px;
   padding-left: 5px;
 
-  span {
-	  cursor: pointer;
-	  height: 100%;
+  .sidenav-heading {
+    display: flex;
+    align-items: center;
+  }
+
+  .sidenav-ref {
+    flex: 1;
+    color: inherit;
+    padding: .5rem;
+    text-decoration: none;
+  }
+
+  .sidenav-toggle {
+    flex: 0 0 auto;
+    color: inherit;
+    padding: .5rem;
+    text-decoration: none;
   }
 }
 
 .sidenav-main-panel-body {
-  @extend .sidenav-panel-body;
-  padding: 0px;
+  padding: 0;
 }
 
 .sidenav-panel-odd {
-	background-color: $navbar-default-bg;
+	background-color: $body-bg;
 }
 
 .sidenav-panel-even {
-	background-color: darken($navbar-default-bg, 7%);
+	background-color: shade-color($body-bg, 7%);
 }
 
 .sidenav-panel-current {
-	> .panel-heading, > span > .panel-heading {
-		border-left: 3px solid $brand-success;
-		> .panel-title {
-			color: $brand-success;
+	> .sidenav-heading {
+		border-left: 3px solid $success;
+		.sidenav-ref {
+			color: $success;
 		}
 	}
 }
 
-span[aria-expanded=true] .glyphicon-chevron-right {
+button[aria-expanded=true] .bi-chevron-right {
    display: none;
 }
-span[aria-expanded=false] .glyphicon-chevron-down {
+button[aria-expanded=false] .bi-chevron-down {
    display: none;
 }
 

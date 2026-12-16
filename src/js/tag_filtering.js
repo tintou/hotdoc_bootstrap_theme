@@ -10,27 +10,27 @@ function createTagsDropdown(tags_hashtable) {
 		if (title == 'deprecated') {
 			var menu = $("#menu");
 			var widget = '';
-			widget += '<li>';
-			widget += '<button type="button" id="show-deprecated" class="btn navbar-btn btn-default" data-toggle="button" aria-pressed="false" autocomplete="off">'
+			widget += '<li class="nav-item">';
+			widget += '<button type="button" id="show-deprecated" class="btn btn-secondary" data-bs-toggle="button" aria-pressed="false" autocomplete="off">'
 			widget += 'Show deprecated symbols';
 			widget += '</button>';
 			widget += '</li>';
 			menu.append(widget);
 		} else {
 			var menu = $('#menu');
-			var widget = '<li class="dropdown">';
-			widget += '<a class="dropdown-toggle" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">';
+			var widget = '<li class="nav-item dropdown">';
+			widget += '<button type="button" class="nav-link dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">';
 			widget += title.capitalizeFirstLetter() + ' ';
-			widget += '<span class="caret"></span></a>';
+			widget += '</button>';
 			widget += '<ul class="dropdown-menu" id="' + key + '-menu">';
 
-			widget += '<li><a id="' + key + '">Reset</a></li>';
-			widget += '<li role="separator" class="divider"></li>';
+			widget += '<li><button type="button" class="dropdown-item" data-tag-key="' + key + '">Reset</button></li>';
+			widget += '<li><hr class="dropdown-divider"></li>';
 
 			values.map(function (item) {
-				widget += '<li><a id="'+ key + '">';
+				widget += '<li><button type="button" class="dropdown-item" data-tag-key="'+ key + '">';
 				widget += item;
-				widget += '</a></li>';
+				widget += '</button></li>';
 			});
 			widget += '</ul>';
 			widget += '</li>';
@@ -166,8 +166,8 @@ function setupFilters() {
         commit();
 			})
 		} else {
-			$('#' + key + '-menu a').click(function() {
-				var key = $(this).attr('id');
+			$('#' + key + '-menu .dropdown-item').click(function() {
+				var key = $(this).attr('data-tag-key');
 				if ($(this).text() == "Reset")
 					currentFilters[key] = undefined;
 				else
@@ -251,6 +251,7 @@ function setupFilters() {
 		$myNav.empty();
     if (main_larger_than_viewport()) {
 		  Toc.init({$nav: $myNav, depth: 3, $scope: $("#main")});
+		  $myNav.find(".nav a").addClass("nav-link");
     }
   }
 
@@ -271,13 +272,13 @@ function setupFilters() {
 	$("#toc a").each (function () {
 		var old_href = $(this).attr("href");
 		$(this).attr("href", utils.hd_context.rel_path + old_href);
-		$(this).attr("data-target", old_href);
+		$(this).attr("data-bs-target", old_href);
 	});
 
-  $("body").scrollspy({
+  bootstrap.ScrollSpy.getOrCreateInstance(document.body, {
     target: "#toc",
-    offset: 70,
-  });
+    rootMargin: "-70px 0px -25%",
+  }).refresh();
 
 	anchors.options = {
 		visible: 'touch',

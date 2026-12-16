@@ -18,7 +18,8 @@
   },
   "dependencies": {
     "anchor-js": "^3.2.2",
-    "bootstrap-sass": "^3.4.3",
+    "bootstrap": "~5.3.8",
+    "bootstrap-icons": "^1.13.1",
     "bootstrap-toc": "github:hotdoc/bootstrap-toc#gh-pages",
     "compare-versions": "~2.0.1",
     "jquery": "^3.7.1",

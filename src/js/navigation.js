@@ -1,18 +1,16 @@
 function unfold_current_page(base_name, hd_context) {
-	var this_panel = $('#site-navigation .panel-collapse[data-nav-ref="' + base_name + '"]');
+	var this_panel = $('#site-navigation .collapse[data-nav-ref="' + base_name + '"]');
 	var this_panel_body = $('#site-navigation .sidenav-ref[data-nav-ref="' + base_name + '"]');
-	var panels_to_unfold = $(this_panel).parents("#site-navigation .panel-collapse");
-	panels_to_unfold.addClass("panel-body-current").parent().addClass('sidenav-panel-current');
-	this_panel.addClass("panel-body-current").parent().addClass('sidenav-panel-current');
+	var panels_to_unfold = this_panel.parents("#site-navigation .collapse");
+	panels_to_unfold.add(this_panel).each(function() {
+		$(this).closest(".sidenav-panel-body").addClass('sidenav-panel-current');
+	});
 
 	$(this_panel_body).attr("href", hd_context.hd_basename + "#");
 
-    /* Make sure we are already fully unfolded when the function returns,
-     * so that scroll can reach the exact spot */
-    $.support.transition = false;
-	panels_to_unfold.collapse("show");
-	this_panel.collapse("show");
-    $.support.transition = true;
+	panels_to_unfold.get().reverse().concat(this_panel.get()).forEach(function(panel) {
+		bootstrap.Collapse.getOrCreateInstance(panel, {toggle: false}).show();
+	});
 
 	return this_panel;
 }

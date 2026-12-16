@@ -1,5 +1,8 @@
 # Bootstrap-enabled hotdoc theme
 
+This theme uses Bootstrap 5.3 and Bootstrap Icons. jQuery remains bundled for
+the existing search and theme scripts.
+
 ## Getting dependencies
 
 First make sure to have nodejs installed
@@ -44,7 +47,8 @@ theme = subproject('hotdoc_bootstrap_theme',
 
 The directory can contain `_variables.scss` (dark theme) and `_light-variables.scss`
 (light theme). They are imported before Bootstrap, so they can override any
-Bootstrap or hotdoc variable (see `src/css/hotdoc-variables.scss`).
+Bootstrap 5.3 or hotdoc variable (see `src/css/hotdoc-variables.scss`); existing
+Bootstrap 3 overrides may need to be renamed to Bootstrap 5 variables.
 
 And then you can setup your theme in the meson build file as follow:
 

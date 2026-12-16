@@ -1,23 +1,21 @@
 var hd_language_switching = hd_language_switching || {};
 
 hd_language_switching.item_template = [
-	'<li>',
-	'<a href="{{{root}}}{{{project_url_path}}}{{{basename}}}?gi-language={{{language}}}">',
+	'<li><a class="dropdown-item" href="{{{root}}}{{{project_url_path}}}{{{basename}}}?gi-language={{{language}}}">',
 	'{{language}}',
 	'</a>',
 	'</li>'].join('\n');
 
 hd_language_switching.list_template = [
-	'<li class="dropdown">',
-	'<a class="dropdown-toggle" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">',
+	'<li class="nav-item dropdown">',
+	'<button type="button" class="nav-link dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">',
 	'Language ',
-	'<span class="caret"></span>',
+	'</button>',
 	'<ul class="dropdown-menu">',
 	'{{#items}}',
 	'{{{.}}}',
 	'{{/items}}',
 	'</ul>',
-	'</a>',
 	'</li>'].join('\n');
 
 $(document).ready(function() {
