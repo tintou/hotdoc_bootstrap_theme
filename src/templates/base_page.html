@@ -53,7 +53,7 @@
 
 </head>
 
-<body class="no-script
+<body class="no-script d-flex flex-column min-vh-100
 @if page.meta.get('full-width'):
 full-width
 @end
@@ -65,8 +65,8 @@ document.body.classList.remove('no-script');
 
 @include("navbar.html")
 
-<main>
-<div data-extension="@str(page.extension_name)" data-hotdoc-in-toplevel="@str(in_toplevel)" data-hotdoc-project="@str(page.project_name)" data-hotdoc-ref="@str(page.link.ref)" class="page_container" id="page-wrapper"
+<main class="d-flex flex-column flex-grow-1">
+<div data-extension="@str(page.extension_name)" data-hotdoc-in-toplevel="@str(in_toplevel)" data-hotdoc-project="@str(page.project_name)" data-hotdoc-ref="@str(page.link.ref)" class="page_container d-flex flex-grow-1" id="page-wrapper"
 @for key, value in page.meta.get('extra', {}).items():
 data-hotdoc-meta-@key="@str(value)"\
 @end

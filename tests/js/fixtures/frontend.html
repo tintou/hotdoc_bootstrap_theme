@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link id="theme-stylesheet" rel="stylesheet" href="/base/src/css/dark-frontend.css">
+  <script src="/base/node_modules/mustache/mustache.min.js"></script>
+  <script src="/base/src/js/language_switching.js"></script>
+  <script src="/base/src/js/navbar_offset_scroller.js"></script>
+</head>
+<body class="no-script d-flex flex-column min-vh-100">
+  <script>document.body.classList.remove('no-script');</script>
+  <nav class="navbar sticky-top navbar-expand-lg" id="topnav">
+    <div class="container-fluid">
+      <button type="button" class="btn btn-link navbar-side-toggle" id="sidenav-toggle">&gt;</button>
+      <a href="#" class="navbar-brand hotdoc-navbar-brand">Home</a>
+      <div class="collapse navbar-collapse" id="navbar-wrapper"><ul class="navbar-nav me-auto" id="menu"></ul></div>
+      <div class="navbar-tools d-flex align-items-center ms-auto">
+        <button type="button" class="btn btn-link navbar-side-toggle" id="toc-toggle">&gt;</button>
+        <button type="button" class="btn btn-link" id="lightmode-icon">mode</button>
+        <form class="d-flex" id="navbar-search-form"><div class="form-group">
+          <input type="text" class="form-control form-control-sm" id="sidenav-lookup-field">
+        </div></form>
+        <button type="button" class="navbar-toggler" data-bs-target="#navbar-wrapper">menu</button>
+      </div>
+    </div>
+  </nav>
+  <main class="d-flex flex-column flex-grow-1">
+    <div class="page_container d-flex flex-grow-1" id="page-wrapper"
+         data-extension="gi-extension" data-hotdoc-in-toplevel="True"
+         data-hotdoc-project="test" data-hotdoc-ref="frontend.html"
+         data-hotdoc-meta-gi-languages="['c', 'python', 'javascript']">
+      <script src="/base/src/js/utils.js"></script>
+      <div id="body">
+        <div id="main">
+          <span class="gi-symbol gi-symbol-c">C symbol</span>
+          <span class="gi-symbol gi-symbol-python">Python symbol</span>
+          <span class="gi-symbol gi-symbol-javascript">JavaScript symbol</span>
+          <div class="gi-lang-c">C text</div>
+          <div class="gi-lang-python">Python text</div>
+          <div class="gi-lang-javascript">JavaScript text</div>
+          <a id="focus-link" href="#focus-link">Focusable link</a>
+          <button id="focus-button" type="button">Focusable button</button>
+          <h2 id="last-heading">Last heading</h2>
+        </div>
+        <div id="footer"><div id="footer-content">Footer</div></div>
+      </div>
+      <div id="toc-column"><nav id="toc"></nav></div>
+    </div>
+  </main>
+</body>
+</html>

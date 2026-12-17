@@ -12,7 +12,7 @@ function update_url() {
 }
 
 function scroll_if_anchor(href, initial) {
-	var fromTop = parseInt(window.getComputedStyle(document.body).paddingTop, 10);
+	var fromTop = document.getElementById('topnav').getBoundingClientRect().height;
 
 	if (href == undefined)
 		return;

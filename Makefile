@@ -13,7 +13,15 @@ clean:
 
 SRC_THEME =
 
-SASS = node_modules/.bin/sass --quiet-deps --no-charset --no-source-map --silence-deprecation=import,global-builtin,slash-div,color-functions,if-function --load-path=src/css/stubs $(if $(SASS_INCLUDE_PATH),--load-path=$(SASS_INCLUDE_PATH),)
+SASS = node_modules/.bin/sass
+SASS_OPTIONS = $(if $(SASS_INCLUDE_PATH),--load-path=$(SASS_INCLUDE_PATH),)
+
+.PHONY: FORCE
+FORCE:
+
+dist/css/.sass-include-path: FORCE
+	@mkdir -p dist/css
+	@printf '%s\n' "$(SASS_INCLUDE_PATH)" | cmp -s - $@ || printf '%s\n' "$(SASS_INCLUDE_PATH)" > $@
 
 # Copy individual files
 
@@ -63,11 +71,11 @@ $(foreach meta_file,$(SRC_THEME_META),$(eval $(call COPY_template,dist/$(notdir 
 # Compile sass files
 
 define SASS_template
-$(1): $(2) src/css/frontend.scss src/css/sitenav.scss src/css/bootstrapxl.scss src/css/hotdoc-variables.scss $(if $(SASS_INCLUDE_PATH),$(SASS_INCLUDE_PATH)/*,)
+$(1): $(2) src/css/sass-compile.py src/css/sass-dependencies.js src/css/frontend.scss src/css/sitenav.scss src/css/bootstrapxl.scss src/css/hotdoc-variables.scss src/css/stubs/_hotdoc-frontend-overrides.scss dist/css/.sass-include-path $(if $(SASS_INCLUDE_PATH),$(wildcard $(SASS_INCLUDE_PATH)/*),)
 	@echo "Compiling $(2) to $(1)";
 	@set -e;
 	@mkdir -p dist/css;
-	@$(SASS) $(2) $(1);
+	@python3 src/css/sass-compile.py $(SASS) $(2) $(1) $(1).d --make-depfile $(SASS_OPTIONS);
 SRC_THEME += $(1)
 endef
 
@@ -81,6 +89,8 @@ SRC_SASS = \
 
 
 $(foreach sass_file,$(SRC_SASS),$(eval $(call SASS_template,dist/css/$(notdir $(basename $(sass_file))).css,$(sass_file))))
+
+-include $(foreach sass_file,$(SRC_SASS),dist/css/$(notdir $(basename $(sass_file))).css.d)
 
 # Copy whole directories
 
@@ -107,4 +117,5 @@ theme.stamp: $(SRC_THEME)
 	touch theme.stamp
 
 check:
+	python3 -m unittest discover -s tests -p 'test_*.py'
 	npm test

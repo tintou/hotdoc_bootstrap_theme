@@ -63,6 +63,7 @@ document.addEventListener('DOMContentLoaded', function() {
   for (var i = 0; i < utils.hd_context.gi_languages.length; i++) {
     if (utils.hd_context.gi_language == utils.hd_context.gi_languages[i]) {
       document.querySelectorAll(".gi-symbol-" + utils.hd_context.gi_languages[i]).forEach(function(element) {
+        element.classList.add("gi-selected");
         element.style.display = "";
       });
       if (utils.hd_context.extension == 'gst-extension')
@@ -71,6 +72,7 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     } else {
       document.querySelectorAll(".gi-symbol-" + utils.hd_context.gi_languages[i]).forEach(function(element) {
+        element.classList.remove("gi-selected");
         element.style.display = "none";
       });
       if (utils.hd_context.extension == 'gst-extension')
@@ -83,6 +85,7 @@ document.addEventListener('DOMContentLoaded', function() {
   for (var i = 0; i < utils.hd_context.gi_languages.length; i++) {
     if (utils.hd_context.gi_language != utils.hd_context.gi_languages[i]) {
       document.querySelectorAll(".gi-lang-" + utils.hd_context.gi_languages[i]).forEach(function(element) {
+        element.classList.remove("gi-selected");
         element.style.display = "none";
       });
     }
@@ -91,6 +94,7 @@ document.addEventListener('DOMContentLoaded', function() {
   for (var i = 0; i < utils.hd_context.gi_languages.length; i++) {
     if (utils.hd_context.gi_language == utils.hd_context.gi_languages[i]) {
       document.querySelectorAll(".gi-lang-" + utils.hd_context.gi_languages[i]).forEach(function(element) {
+        element.classList.add("gi-selected");
         element.style.display = "";
       });
     }

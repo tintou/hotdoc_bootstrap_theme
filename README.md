@@ -50,6 +50,11 @@ The directory can contain `_variables.scss` (dark theme) and `_light-variables.s
 Bootstrap 5.3 or hotdoc variable (see `src/css/hotdoc-variables.scss`); existing
 Bootstrap 3 overrides may need to be renamed to Bootstrap 5 variables.
 
+For additional frontend styles, add `_hotdoc-frontend-overrides.scss` to the
+same directory. It is imported after the standard frontend styles for both
+dark and light themes and can use their Sass variables. Changes to files it
+imports are tracked by both build systems.
+
 And then you can setup your theme in the meson build file as follow:
 
 ``` meson
@@ -81,6 +86,9 @@ Build the theme:
 ```
 make
 ```
+
+For custom Sass variables and frontend styles, set
+`SASS_INCLUDE_PATH=/path/to/theme/sass` when running `make`.
 
 ## Testing
 

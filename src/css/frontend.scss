@@ -6,30 +6,8 @@
 	@extend .container-fluid;
 }
 
-// Account for the navbar, official solution
-body {
-	padding-top: $navbar-height;
-}
-
-a, a:active, a:focus {
-        outline: none !important;
+a, button {
         cursor: pointer;
-}
-
-button, button:active, button:focus {
-        outline: none !important;
-        cursor: pointer;
-}
-
-#lightmode-icon {
-  cursor: pointer;
-}
-
-#navbar-wrapper > ul > li {
-	> button {
-		margin: 0;
-		height: $navbar-height;
-	}
 }
 
 .navbar {
@@ -131,28 +109,27 @@ body {
 #body {
 	display: flex;
 	flex-direction: column;
-	position: absolute;
-	left: 16.66vw;
-	right: 16.66vw;
+	width: 100%;
+	min-width: 0;
+	margin-left: 16.66vw;
+	margin-right: 16.66vw;
 
 	@media (min-width: 1200px) {
 		width: 800px;
-		margin: auto;
+		margin: 0 auto;
 	}
 
 	text-align: center;
 
 	@media (max-width: 1200px) {
-		right: 0vw;
-		left: 25vw;
+		margin-right: 0;
+		margin-left: 25vw;
 	}
 
 	@media (max-width: 992px) {
-		left: 0vw;
+		margin-left: 0;
 	}
 
-	top: $navbar-height;
-	bottom: 0px;
 	word-wrap: break-word;
 
 	> hr {
@@ -161,8 +138,7 @@ body {
 }
 
 body.full-width #body {
-	left: 0vw;
-	right: 0vw;
+	margin: 0;
 	width: 100%;
 }
 
@@ -187,14 +163,12 @@ body.full-width {
 #main::after {
 	content: '\00a0'; /* &nbsp; */
 	display: block;
-	margin-top: var(--space);
 	height: 0px;
 	visibility: hidden;
 }
 
 #footer {
 	flex: none;
-	padding-top: 100vh;
 
 	> * {
 		padding-left: floor($grid-gutter-width * .5);
@@ -265,10 +239,6 @@ body.full-width {
 
 // sidenav
 
-#sidenav-column {
-	padding: 0px;
-}
-
 #sidenav {
 	position: fixed;
 	height: 100vh;
@@ -296,6 +266,7 @@ body.full-width {
 	height: 100vh;
 	right: 0vw;
 	background-color: $body-bg;
+	width: 16.66vw;
 
 	@media (max-width: 1200px) {
 		margin-right: -50vw;
@@ -306,9 +277,6 @@ body.full-width {
 		margin-right: -80vw;
 		width: 80vw;
 	}
-
-
-	width: 16.66vw;
 	z-index: 1;
 }
 
@@ -325,6 +293,8 @@ body.full-width {
 
 #lightmode-icon {
   line-height: $navbar-height;
+	padding-top: .375rem;
+	padding-bottom: .375rem;
 	padding-right: 15px;
 }
 
@@ -618,7 +588,8 @@ body.no-script {
 }
 
 #page-wrapper[data-extension="gi-extension"] {
-	.gi-symbol-python, .gi-symbol-javascript, .gi-lang-python, .gi-lang-javascript {
+	.gi-symbol-python:not(.gi-selected), .gi-symbol-javascript:not(.gi-selected),
+	.gi-lang-python:not(.gi-selected), .gi-lang-javascript:not(.gi-selected) {
 		display: none;
 	}
 }

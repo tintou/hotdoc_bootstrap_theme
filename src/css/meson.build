@@ -7,18 +7,13 @@ sass_files = files(
 )
 
 foreach css: sass_files
-    # sass cannot emit a dependency list, so wrap it (see sass-compile.py) to
-    # produce one from the source map in the same custom_target, mirroring how
-    # a C compiler emits e.g. foo.o and foo.o.d from a single invocation: the
-    # depfile discovers every actual sass import, including ones only reachable
-    # via sass_include_path, without needing to hardcode a (possibly
-    # incomplete) file list, and without registering a cross-subproject file
-    # as a Meson dependency input.
+    # Track all loaded Sass files and the optional override directory.
     targets += [
       custom_target(
         input: css,
         output: '@BASENAME@.css',
         depfile: '@BASENAME@.css.d',
+        depend_files: files('sass-dependencies.js'),
         command: [
           python, files('sass-compile.py'),
           sass.full_path(), '@INPUT@', '@OUTPUT@', '@DEPFILE@',
